@@ -1,5 +1,5 @@
 // Lưu app vào máy để mở được cả khi không có mạng
-const CACHE='hsk-moi-ngay-v10';
+const CACHE='hsk-moi-ngay-v11';
 const AC='hsk-audio-1'; // ghi âm: giữ lại qua các lần cập nhật app
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
