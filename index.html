@@ -15,7 +15,7 @@
 <style>
 /* VOICE: vui, khích lệ, như app học thật đang chạy
    IDEA: bao lì xì đỏ + vở ô ly chữ Hán; thẻ từ đỏ úp trên khay, lật ra là học; linh vật chú Nghé (trâu Việt Nam)
-   PICTURE: cảnh ruộng bậc thang có chú Nghé động, khay thẻ, thẻ lật 3D, bìa trò chơi vẽ tay
+   PICTURE: cảnh ruộng bậc thang có Trou động, khay thẻ, thẻ lật 3D, bìa trò chơi vẽ tay
    COLOUR and TYPE: đỏ son chủ đạo, vàng kim nhấn, nền trắng / đêm đỏ sẫm; Be Vietnam Pro + Noto Sans SC
    LAYOUT: khung app tối đa 560px, thanh điều hướng dưới như app điện thoại */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#170b0d);--card:light-dark(#fff,#24131a);--soft:light-dark(#fdf0f0,#2e1820);--tray:light-dark(#f7e3d2,#3a2018);--ink:light-dark(#1b1214,#f6ecec);--mut:light-dark(#6b5b5e,#c2aeb2);--red:#c8102e;--red2:light-dark(#9e0b22,#ff6b7d);--gold:#ffb400;--hv:light-dark(#b45309,#f6a04d);--ok:#0a8f55;--bad:#d42d2d;--line:light-dark(#efdfe0,#3a2229)}
@@ -1274,7 +1274,7 @@ const TRB64={"你": "UklGRjIZAABXRUJQVlA4WAoAAAAQAAAAiAAAswAAQUxQSH8LAAABj6egbRt
 const TRI={};for(const k in TRB64){try{const b=atob(TRB64[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);TRI[k]=URL.createObjectURL(new Blob([u],{type:"image/webp"}))}catch(e){TRI[k]="data:image/webp;base64,"+TRB64[k]}}
 
 // ===== HÌNH ẢNH & HIỆU ỨNG =====
-// Chú Nghé 3D (ảnh do Gemini vẽ): happy | wave | cheer | sad | think | sleep | head
+// Trou 3D (ảnh do Gemini vẽ): happy | wave | cheer | sad | think | sleep | head
 const NGI={};
 for(const k in NGB64){try{const bin=atob(NGB64[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);NGI[k]=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}catch(e){NGI[k]='data:image/webp;base64,'+NGB64[k]}}
 function mucoi(p){if((p==='happy'||p==='cheer'||p==='wave')&&Math.random()<0.3)return Math.random()<.5?'salute':'thumbs';return p}
@@ -1635,17 +1635,17 @@ const TRIAL=['你','谢谢','再见'];
 function ob(n){
   document.body.classList.add('ob');RUN++;window.scrollTo(0,0);
   const W3=TRIAL.map(byH);
-  if(n===1){V.innerHTML=`<div class="obc">${segs(0)}${mascot('mascot','wave')}<h2>Xin chào! Mình là Nghé</h2><p>Mình sẽ cùng bạn học tiếng Trung mỗi ngày một chút, vui như chơi game. Chỉ mất 1 phút để làm quen nhé!</p><div class="stack"><button class="wide" id="a">Bắt đầu thôi →</button><button class="wide btn2" id="b">Vào xem ngay, làm quen sau</button></div></div>`;
+  if(n===1){V.innerHTML=`<div class="obc">${segs(0)}${mascot('mascot','wave')}<h2>Xin chào! Mình là Trou</h2><p>Mình sẽ cùng bạn học tiếng Trung mỗi ngày một chút, vui như chơi game. Chỉ mất 1 phút để làm quen nhé!</p><div class="stack"><button class="wide" id="a">Bắt đầu thôi →</button><button class="wide btn2" id="b">Vào xem ngay, làm quen sau</button></div></div>`;
     $('#a').onclick=()=>ob(2);$('#b').onclick=()=>{S.onboard=true;S.name=S.name||'bạn';save();document.body.classList.remove('ob');location.hash='home';route()}}
   if(n===2){V.innerHTML=`<div class="obc">${segs(1)}${mascot('mascot','think')}<h2>Bạn đã biết tiếng Trung chưa?</h2><div class="stack">
     ${[['new','苗','Mình chưa biết gì','Bắt đầu từ HSK 1: chào hỏi, số đếm'],['some','叶','Biết một ít','Ôn lại HSK 1 cho chắc'],['done','树','Đã học xong HSK 1','Mở khóa mọi bài để ôn nhanh']].map(c=>`<button class="choice" data-l="${c[0]}"><span class="ci">${c[1]}</span><span><b>${c[2]}</b>${c[3]}</span></button>`).join('')}</div>
     <div class="tip">Chạm vào một dòng đúng với bạn nhất.</div></div>`;
     V.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.level=b.dataset.l;save();ob(3)})}
-  if(n===3){V.innerHTML=`<div class="obc">${segs(2)}${mascot('mascot')}<h2>Bạn tên là gì?</h2><p class="mut">Nhập họ tên tiếng Việt có dấu, Nghé tặng bạn một cái tên tiếng Trung.</p><form id="f" class="stack"><input type="text" id="nm" maxlength="40" placeholder="Ví dụ: Nguyễn Thị Lan" autocomplete="name" value="${esc(S.name)}"><button class="wide">Tiếp tục →</button></form></div>`;
+  if(n===3){V.innerHTML=`<div class="obc">${segs(2)}${mascot('mascot')}<h2>Bạn tên là gì?</h2><p class="mut">Nhập họ tên tiếng Việt có dấu, Trou tặng bạn một cái tên tiếng Trung.</p><form id="f" class="stack"><input type="text" id="nm" maxlength="40" placeholder="Ví dụ: Nguyễn Thị Lan" autocomplete="name" value="${esc(S.name)}"><button class="wide">Tiếp tục →</button></form></div>`;
     $('#f').onsubmit=e=>{e.preventDefault();S.name=$('#nm').value.trim()||'bạn';const r=toZh(S.name);if(r.ok){S.zhName=r.c;give('name')}save();ob(4)}}
   if(n===4)trialWord(0);
   if(n===5){const qs=W3.map((w,k)=>makeQ(w,['meaning','hanzi','listen'][k],W));
-    runQuiz(qs,{title:'Câu đố',head:segs(4),tip:'Chọn 1 đáp án. Sai cũng không sao, Nghé sẽ chỉ đáp án đúng.',onEnd:()=>ob(6)})}
+    runQuiz(qs,{title:'Câu đố',head:segs(4),tip:'Chọn 1 đáp án. Sai cũng không sao, Trou sẽ chỉ đáp án đúng.',onEnd:()=>ob(6)})}
   if(n===6)writePractice(['人'],'VIẾT CHỮ HÁN ĐẦU TIÊN',()=>ob(7),{head:segs(5),strokes:'<div class="stroke"><b>1</b>Nét phẩy ↙ từ trên kéo xuống trái</div><div class="stroke"><b>2</b>Nét mác ↘ từ giữa kéo xuống phải</div>',tip:'Chữ 人 (nhân) là hình người đang bước đi.'});
   if(n===7){V.innerHTML=`<div class="obc">${segs(6)}${mascot('mascot','sleep')}<h2>Bạn muốn học vào giờ nào?</h2><p class="mut">Học đều 5–10 phút mỗi ngày là cách nhớ lâu nhất.</p><div class="grid2">
     ${[['7:00','Buổi sáng','早'],['12:00','Giờ nghỉ trưa','午'],['20:00','Buổi tối','晚'],['22:00','Trước khi ngủ','夜']].map(t=>`<button class="choice" data-t="${t[0]}" style="flex-direction:column;text-align:center;gap:6px"><span class="ci">${t[2]}</span><span><b>${t[1]}</b>${t[0]}</span></button>`).join('')}</div>
@@ -1653,7 +1653,7 @@ function ob(n){
     V.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.remind=b.dataset.t;save();ob(8)});$('#none').onclick=()=>{S.remind='';save();ob(8)}}
   if(n===8){if(!S.onboard){S.coins+=30;S.freeze+=1;TRIAL.forEach(learn);S.onboard=true;give('first');addXp(10)}save();
     setTimeout(()=>confetti(innerWidth/2,200,50),300);
-    V.innerHTML=`<div class="obc">${segs(8)}${mascot('mascot','cheer')}<h2>Giỏi quá, ${esc(firstName())}!</h2>${S.zhName?`<p>Tên tiếng Trung của bạn: <b class="zh" style="font-size:24px;color:var(--red2)">${esc(S.zhName)}</b></p>`:''}<p>Bạn vừa học <b>3 từ đầu tiên</b> và viết <b>chữ Hán đầu tiên</b>. Quà của Nghé:</p>
+    V.innerHTML=`<div class="obc">${segs(8)}${mascot('mascot','cheer')}<h2>Giỏi quá, ${esc(firstName())}!</h2>${S.zhName?`<p>Tên tiếng Trung của bạn: <b class="zh" style="font-size:24px;color:var(--red2)">${esc(S.zhName)}</b></p>`:''}<p>Bạn vừa học <b>3 từ đầu tiên</b> và viết <b>chữ Hán đầu tiên</b>. Quà của Trou:</p>
     <div class="gifts"><div class="gift">+30<span>xu</span></div><div class="gift">+1<span>băng giữ chuỗi</span></div><div class="gift zh">始<span>Huy hiệu Ngày đầu tiên</span></div></div>
     <button class="wide" id="go">Vào học Bài 1 →</button><p class="mut" style="margin-top:12px">Băng giữ chuỗi: lỡ quên học 1 ngày, chuỗi ngày học của bạn vẫn được giữ.</p></div>`;
     $('#go').onclick=()=>{document.body.classList.remove('ob');location.hash='bai-1';route()}}
@@ -1699,7 +1699,7 @@ home(){
 },
 review(){
   const d=due(),fv=W.filter(w=>S.fav[w.h]),l=learned();
-  V.innerHTML=`${backBar('#home','Trang học')}<h2>Ôn tập thông minh</h2><div class="card hero"><div><p><b>${d.length?d.length+' từ đến hạn ôn':'Không có từ nào đến hạn.'}</b></p><p class="mut">Nghé nhắc ôn đúng lúc bạn sắp quên: sau 1, 2, 4, 7, 15, 30 ngày.</p></div>${mascot('',d.length?'think':'sleep')}</div>
+  V.innerHTML=`${backBar('#home','Trang học')}<h2>Ôn tập thông minh</h2><div class="card hero"><div><p><b>${d.length?d.length+' từ đến hạn ôn':'Không có từ nào đến hạn.'}</b></p><p class="mut">Trou nhắc ôn đúng lúc bạn sắp quên: sau 1, 2, 4, 7, 15, 30 ngày.</p></div>${mascot('',d.length?'think':'sleep')}</div>
   <div class="stack">${d.length?`<button class="wide" id="due">Ôn ${Math.min(d.length,20)} từ đến hạn</button>`:''}
   <button class="wide btn2" id="fav" ${fv.length?'':'disabled'}>Sổ từ đã lưu (${fv.length})</button>
   <button class="wide btn2" id="any" ${l.length?'':'disabled'}>Ôn nhanh 10 từ đã học</button></div>
@@ -1754,7 +1754,7 @@ name(){
     $('#out').innerHTML=`<div class="card namec pop"><div class="zh" style="font-size:52px;font-weight:700;color:var(--red2);letter-spacing:.08em">${esc(r.c)}</div><div class="py" style="font-size:20px;font-weight:700">${esc(r.p)}</div>
     <div class="nmap">${r.list.map(x=>`<div><span class="zh">${esc(x.c)}</span><b>${esc(x.v)}</b><small>${esc(x.p)}</small></div>`).join('')}</div>
     <div class="row" style="justify-content:center">${spk(r.c)}<button class="btn2" id="cp">Sao chép tên</button></div></div>
-    ${r.ok?'':'<p class="mut">Có chữ Nghé chưa biết (dấu ？). Thử viết đúng dấu, hoặc chữ này chưa có trong danh sách.</p>'}
+    ${r.ok?'':'<p class="mut">Có chữ Trou chưa biết (dấu ？). Thử viết đúng dấu, hoặc chữ này chưa có trong danh sách.</p>'}
     <p class="mut">Nhiều âm Hán Việt có vài chữ Hán khác nhau (ví dụ Hà: 河 sông, 霞 ráng chiều). Đây là cách viết phổ biến để tham khảo.</p>`;
     if(r.ok){S.zhName=r.c;give('name');save()}
     $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(r.c+' ('+r.p+')');toast('Đã sao chép')}catch(e){toast('Không sao chép được')}};say(r.c)};
