@@ -1452,13 +1452,18 @@ const ABASE=/github\.io$/.test(location.hostname)?'a/':'https://xiaolinxxa.githu
 const hexU=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,'0')).join('');
 function segZh(t){const out=[];const s=[...t];let i=0;while(i<s.length){if(!/[一-鿿]/.test(s[i])){i++;continue}let L=Math.min(5,s.length-i),hit=null;for(;L>0;L--){const k=s.slice(i,i+L).join('');if(AUD.has(k)){hit=k;break}}if(hit){out.push(hit);i+=hit.length}else{out.push(null);i++}}return out}
 let AUDEL=null,ATOK=0;
-function playSeq(keys,cb){const tok=++ATOK;let n=0;if(!AUDEL){AUDEL=new Audio();AUDEL.preload='auto'}
- const next=()=>{if(tok!==ATOK)return;if(n>=keys.length){cb&&cb();return}const k=keys[n++],my=n;let done=false;const go=d=>{if(done||tok!==ATOK||my!==n)return;done=true;setTimeout(next,d)};AUDEL.onended=()=>go(keys.length>1?60:0);AUDEL.onerror=()=>go(0);AUDEL.src=ABASE+hexU(k)+'.mp3';const p=AUDEL.play();if(p&&p.catch)p.catch(()=>go(0))};next()}
+let ABAD=false;
+function playSeq(keys,cb,fail){const tok=++ATOK;let n=0,okAny=false;if(!AUDEL){AUDEL=new Audio();AUDEL.preload='auto';AUDEL.addEventListener('playing',()=>{AUDEL._ok=1})}
+ const next=()=>{if(tok!==ATOK)return;if(n>=keys.length){cb&&cb();return}const k=keys[n++],my=n;let done=false;AUDEL._ok=0;
+  const go=d=>{if(done||tok!==ATOK||my!==n)return;done=true;setTimeout(next,d)};
+  const bad=()=>{if(done||tok!==ATOK||my!==n)return;if(!okAny&&fail){done=true;fail();return}go(0)};
+  AUDEL.onended=()=>{okAny=true;go(keys.length>1?60:0)};AUDEL.onerror=bad;AUDEL.src=ABASE+hexU(k)+'.mp3';
+  const p=AUDEL.play();if(p&&p.then)p.then(()=>{okAny=true}).catch(e=>{if(e&&e.name==='NotAllowedError')go(0);else bad()})};next()}
 function stopAudio(){ATOK++;try{AUDEL&&AUDEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function say(t,cb){stopAudio();const seg=segZh(t),known=seg.filter(Boolean),full=seg.length&&known.length===seg.length;
  const hz=(t.match(/[一-鿿]/g)||[]).length;
  if(zhV&&(!full||hz>4)){speak(t,'zh-CN',zhV,.8,cb);return}
- if(known.length){playSeq(known,cb);return}
+ if(known.length&&!ABAD){playSeq(known,cb,()=>{ABAD=true;if(!speak(t,'zh-CN',zhV,.8,cb))cb&&cb()});return}
  if(!speak(t,'zh-CN',zhV,.8,cb))cb&&cb()}
 function sayBoth(w){say(w.h,()=>{if(viV)setTimeout(()=>speak(w.m,'vi-VN',viV,1),250)})}
 const spk=h=>`<button class="spk" data-say="${esc(h)}" aria-label="Nghe ${esc(h)}">◀))</button>`;
