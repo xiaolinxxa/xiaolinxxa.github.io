@@ -198,6 +198,11 @@ body.bigfont .app{zoom:1.12}
 .soon{border-style:dashed}
 details.card summary{cursor:pointer;min-height:28px}
 a.tile{text-decoration:none;color:inherit}
+.xsec{font-size:12px;font-weight:700;letter-spacing:.3px;color:#9e0b22;background:#fbe9ec;border-radius:10px;padding:6px 10px;margin:8px 0 2px}
+.xpic{display:grid;place-items:center;margin:6px 0}.xpic img{width:170px;height:170px;object-fit:contain}
+.opts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.pics .opt{position:relative;display:grid;place-items:center;padding:8px;min-height:120px}
+.opts.pics .opt img{width:100%;max-width:130px;height:110px;object-fit:contain;pointer-events:none}.opts.pics .opt b{position:absolute;left:8px;top:6px;font-size:14px;color:#9e0b22}
+.opts.tf{grid-template-columns:1fr 1fr}.opts.tf .opt{text-align:center;font-weight:700;font-size:18px}
 header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:400px){header{gap:6px;padding:12px 12px 14px}.chip{padding:4px 8px;font-size:12px}header h1{font-size:16px}header svg{width:32px;height:32px}}
 :root{--sky1:light-dark(#ffd9b0,#2b1838);--sky2:light-dark(#fff6e6,#5a2b3a);--sun:light-dark(#ffb400,#ffd36b);--bird:light-dark(#7a4b3a,#f3d9c9);--mt1:light-dark(#a8d5b0,#3f5e4a);--mt2:light-dark(#7cc08c,#33503f);--fd1:light-dark(#5fae6f,#2a4a35);--fd2:light-dark(#8fd09a,#3d6b4c);--fd3:light-dark(#3f8a50,#7fbf8f)}
 #view>*{animation:enter .38s cubic-bezier(.2,.8,.2,1) both}
@@ -1491,19 +1496,48 @@ function runQuiz(qs,opt){
     if(my!==RUN)return;if(i>=qs.length)return end();
     const q=qs[i];locked=false;
     V.innerHTML=`${opt.head||''}<div class="top"><span>${esc(opt.title)}</span><span>${opt.timer?'<span id="tm">'+fmt(left)+'</span> · ':''}${i+1}/${qs.length}</span></div>
-    <div class="bar"><i style="width:${i/qs.length*100}%"></i></div><div class="pop">${q.prompt}</div>
-    <div class="opts ${q.grid?'g4':''}">${q.opts.map((o,k)=>`<button class="opt ${q.zh?'zh':''}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>${opt.tip?`<div class="tip">${opt.tip}</div>`:''}`;
-    if(q.listen)setTimeout(()=>{if(my===RUN)say(q.w.h)},250);
+    <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>${q.sec?`<div class="xsec">${q.sec}</div>`:''}<div class="pop">${q.prompt}</div>
+    <div class="opts ${q.grid?'g4':''} ${q.pics?'pics':''} ${q.tf?'tf':''}">${q.opts.map((o,k)=>`<button class="opt ${q.zh?'zh':''}" data-k="${k}" aria-label="${esc(o.t)}">${o.img?`<img src="${o.img}" alt=""><b>${'ABCDEF'[k]}</b>`:esc(o.t)}</button>`).join('')}</div>${opt.tip?`<div class="tip">${opt.tip}</div>`:''}`;
+    if(q.listen)setTimeout(()=>{if(my===RUN)say(q.audio||q.w.h)},250);
     V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       if(locked)return;locked=true;const o=q.opts[+b.dataset.k];
       V.querySelectorAll('.opt').forEach((x,k)=>{if(q.opts[k].ok)x.classList.add('ok')});
       fbShow(o.ok,o.ok?'':q.opts.find(x=>x.ok).t,b);
       if(o.ok){score++;addXp(opt.xp??10);if(opt.srs&&S.srs[q.w.h])grade(q.w.h,true)}else{b.classList.add('bad');wrong.push(q.w);if(opt.srs&&S.srs[q.w.h])grade(q.w.h,false)}
-      if(!q.listen&&opt.speak!==false)say(q.w.h);
+      if(!q.listen&&opt.speak!==false)say(q.w.h);else if(opt.speak==='after'&&!q.listen&&!q.tf)say(q.audio||q.w.h);
       setTimeout(()=>{fbHide();i++;show()},o.ok?900:1600);
     });
   }
   show();
+}
+// ===== ĐỀ THI THỬ HSK 1 ĐỦ 40 CÂU (mô phỏng dạng đề thật) =====
+const XSTOP=new Set('我你他她它们是的了吗呢不很也都在有和这那个一吧么什谁哪'.split(''));
+const hasPic=w=>typeof TRI!=='undefined'&&!!TRI[w.h];
+const picW=()=>W1.filter(w=>hasPic(w)&&!(w.h.length===1&&XSTOP.has(w.h)));
+function keyWord(zh){let b=null;for(const w of picW())if(zh.includes(w.h)&&(!b||w.h.length>b.h.length))b=w;return b}
+function picOpts(key,n,avoid){const zh=avoid.join('');const P=shuffle(picW().filter(w=>w.h!==key.h&&w.m!==key.m&&!zh.includes(w.h)&&![...w.h].some(c=>zh.includes(c)&&!XSTOP.has(c)))).slice(0,n-1);return shuffle([key,...P]).map(w=>({t:w.h+' – '+w.m,img:TRI[w.h],ok:w===key}))}
+const lbox=t=>`<div style="text-align:center;margin:10px 0"><button class="spk" style="width:84px;height:84px;font-size:26px" data-say="${esc(t)}" aria-label="Nghe lại">◀))</button></div>`;
+const sw=(o,part)=>({h:o.zh||o.h,p:o.py||o.p||'',hv:o.hv||'',m:o.vi||o.m,part});
+function buildExam(){
+  const lines=shuffle(LESSONS.filter(L=>(L.lv||1)===1).flatMap(L=>L.d.map((x,i)=>({L,i,zh:x[1],py:x[2],vi:x[3]})))).filter(x=>x.zh.length<=22);
+  const withKey=lines.map(x=>({...x,k:keyWord(x.zh)})).filter(x=>x.k);
+  const used=new Set(),take=(arr,n,f)=>{const o=[];for(const x of arr){if(o.length>=n)break;const id=x.zh;if(used.has(id))continue;if(f&&!f(x))continue;used.add(id);o.push(x)}return o};
+  const PW=shuffle(picW()),qs=[];const py=x=>S.pinyin?`<div class="qpy">${esc(x.py)}</div>`:'';
+  const S1='NGHE · Phần 1 — Nghe từ, xem tranh: đúng hay sai?',S2='NGHE · Phần 2 — Nghe câu, chọn tranh đúng',S3='NGHE · Phần 3 — Nghe hội thoại, chọn tranh đúng',S4='NGHE · Phần 4 — Nghe câu, chọn nghĩa đúng';
+  const R1='ĐỌC · Phần 1 — Xem tranh và chữ: đúng hay sai?',R2='ĐỌC · Phần 2 — Đọc câu, chọn tranh đúng',R3='ĐỌC · Phần 3 — Chọn câu trả lời phù hợp',R4='ĐỌC · Phần 4 — Chọn từ điền vào chỗ trống';
+  const tf=(w,sec,listen,part)=>{const same=Math.random()<.5,show=same?w:PW.find(x=>x.h!==w.h&&x.m!==w.m&&!used.has('p'+x.h));used.add('p'+show.h);
+    return{w:sw(w,part),sec,tf:1,listen,audio:w.h,prompt:`${listen?lbox(w.h):''}<div class="xpic"><img src="${TRI[show.h]}" alt=""></div>${listen?'':`<div class="q zh" style="font-size:44px">${esc(w.h)}</div>${S.pinyin?`<div class="qpy">${esc(w.p)}</div>`:''}`}<p class="mut" style="text-align:center">${listen?'Tranh này có đúng với từ bạn vừa nghe?':'Tranh và chữ có khớp nhau không?'}</p>`,opts:[{t:'✓ Đúng',ok:same},{t:'✗ Sai',ok:!same}]}};
+  PW.slice(0,5).forEach(w=>{used.add('p'+w.h);qs.push(tf(w,S1,1,'nghe'))});
+  take(withKey,5).forEach(x=>qs.push({w:sw(x,'nghe'),sec:S2,listen:1,pics:1,audio:x.zh,prompt:lbox(x.zh)+'<p class="mut" style="text-align:center">Nghe câu và chọn tranh phù hợp</p>',opts:picOpts(x.k,3,[...x.zh])}));
+  const pairs=[];for(const L of shuffle(LESSONS.filter(L=>(L.lv||1)===1)))for(let i=0;i+1<L.d.length;i+=2){const a=L.d[i],b=L.d[i+1],zh=a[1]+b[1];if(zh.length<=30&&keyWord(zh))pairs.push({zh,a,b,py:a[2]+' '+b[2],vi:a[3]+' — '+b[3],k:keyWord(zh)})}
+  take(pairs,5).forEach(x=>qs.push({w:sw(x,'nghe'),sec:S3,listen:1,pics:1,audio:x.a[1]+'，'+x.b[1],prompt:lbox(x.a[1]+'，'+x.b[1])+'<p class="mut" style="text-align:center">Nghe hội thoại và chọn tranh phù hợp</p>',opts:picOpts(x.k,4,[...x.zh])}));
+  take(lines,5).forEach(x=>{const ot=shuffle(lines.filter(y=>y.vi!==x.vi)).slice(0,2);qs.push({w:sw(x,'nghe'),sec:S4,listen:1,audio:x.zh,prompt:lbox(x.zh)+'<p class="mut" style="text-align:center">Câu bạn vừa nghe nghĩa là gì?</p>',opts:shuffle([x,...ot]).map(y=>({t:y.vi,ok:y===x}))})});
+  PW.filter(w=>!used.has('p'+w.h)).slice(0,5).forEach(w=>{used.add('p'+w.h);qs.push(tf(w,R1,0,'doc'))});
+  take(withKey,5).forEach(x=>qs.push({w:sw(x,'doc'),sec:R2,pics:1,audio:x.zh,prompt:`<div class="gq zh">${esc(x.zh)}</div>${py(x)}<p class="mut" style="text-align:center">Chọn tranh phù hợp với câu</p>`,opts:picOpts(x.k,4,[...x.zh])}));
+  const qa=[];for(const L of LESSONS.filter(L=>(L.lv||1)===1))for(let i=0;i+1<L.d.length;i++){const a=L.d[i];if(/[？?]$/.test(a[1]))qa.push({zh:a[1],py:a[2],vi:a[3],ans:L.d[i+1]})}
+  take(shuffle(qa),5).forEach(x=>{const ot=shuffle(qa.filter(y=>y.ans[1]!==x.ans[1])).slice(0,3).map(y=>y.ans);qs.push({w:sw(x,'doc'),sec:R3,zh:1,prompt:`<div class="gq zh">${esc(x.zh)}</div>${py(x)}<p class="mut" style="text-align:center">Câu nào là câu trả lời phù hợp?</p>`,opts:shuffle([x.ans,...ot]).map(y=>({t:y[1],ok:y===x.ans}))})});
+  sample(LESSONS.filter(L=>(L.lv||1)===1).flatMap(L=>L.g.q),5).map(gramQ).forEach(q=>{q.sec=R4;q.w={...q.w,part:'doc'};qs.push(q)});
+  return qs;
 }
 function resultView(title,score,total,wrong,again,extra='',next,back=['#home','Về trang học']){
   const ra=total?score/total:0,st=ra>=.95?3:ra>=.7?2:ra>=.4?1:0;
@@ -1682,9 +1716,9 @@ games(){
   V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{rnd=Math.random;GAMES[+b.dataset.g].run(+b.dataset.g)});
 },
 exam(){
-  V.innerHTML=`${backBar('#home','Trang học')}<h2>Thi thử HSK 1</h2><div class="card"><p><b>Đề mô phỏng rút gọn</b></p><p>Phần 1 — Nghe: 10 câu (nghe từ, chọn chữ đúng)<br>Phần 2 — Đọc: 10 câu (chọn nghĩa, chọn chữ, ngữ pháp)</p><p class="mut">10 phút · mỗi câu 10 điểm · đạt từ 120/200 (giống mốc đỗ HSK 1 thật). Đề thật có 40 câu, gồm nghe hội thoại và đọc câu.</p>${S.best.exam!=null?`<p>Điểm cao nhất của bạn: <b>${S.best.exam}/200</b></p>`:''}</div><button class="wide" id="go">Bắt đầu thi</button>`;
-  $('#go').onclick=()=>{rnd=Math.random;const pick=sample(W1,16);const qs=pick.slice(0,10).map(w=>makeQ(w,'listen',W1)).concat(pick.slice(10).map((w,k)=>makeQ(w,['meaning','hanzi','pinyin'][k%3],W1)),sample(LESSONS.filter(L=>(L.lv||1)===1).flatMap(L=>L.g.q),4).map(gramQ));
-   runQuiz(qs,{title:'Thi thử HSK 1',timer:600,xp:5,speak:false,onEnd:(s,t,wr)=>{const pts=s*10;S.best.exam=Math.max(S.best.exam||0,pts);if(pts>=120)give('exam');save();resultView('Kết quả thi thử',s,t,wr,views.exam,`<div class="card" style="text-align:center"><b style="font-size:22px">${pts}/200 điểm — ${pts>=120?'<span style="color:var(--ok)">ĐẠT</span>':'<span style="color:var(--bad)">CHƯA ĐẠT</span>'}</b></div>`)}})};
+  V.innerHTML=`${backBar('#home','Trang học')}<h2>Thi thử HSK 1</h2><div class="card"><p><b>Đề mô phỏng theo dạng đề thật · 40 câu</b></p><p><b>Nghe (20 câu)</b><br>1. Nghe từ, xem tranh đúng/sai<br>2. Nghe câu, chọn tranh<br>3. Nghe hội thoại, chọn tranh<br>4. Nghe câu, chọn nghĩa</p><p><b>Đọc (20 câu)</b><br>1. Tranh và chữ đúng/sai<br>2. Đọc câu, chọn tranh<br>3. Chọn câu trả lời phù hợp<br>4. Chọn từ điền chỗ trống</p><p class="mut">35 phút · mỗi câu 5 điểm · tổng 200 điểm · đạt từ 120 điểm. Bật âm thanh trước khi làm; bấm nút loa để nghe lại.</p>${S.best.exam!=null?`<p>Điểm cao nhất của bạn: <b>${S.best.exam}/200</b></p>`:''}</div><button class="wide" id="go">Bắt đầu thi</button>`;
+  $('#go').onclick=()=>{rnd=Math.random;const qs=buildExam();
+   runQuiz(qs,{title:'Thi thử HSK 1',timer:2100,xp:3,speak:false,onEnd:(s,t,wr)=>{const pts=s*5,ln=20-wr.filter(w=>w.part==='nghe').length,rd=20-wr.filter(w=>w.part==='doc').length;S.best.exam=Math.max(S.best.exam||0,pts);if(pts>=120)give('exam');save();resultView('Kết quả thi thử',s,t,wr,views.exam,`<div class="card" style="text-align:center"><b style="font-size:22px">${pts}/200 điểm — ${pts>=120?'<span style="color:var(--ok)">ĐẠT</span>':'<span style="color:var(--bad)">CHƯA ĐẠT</span>'}</b><p class="mut" style="margin-top:6px">Nghe: ${ln*5}/100 · Đọc: ${rd*5}/100</p></div>`)}})};
 },
 dict(){
   const iod=ID[(Math.floor(Date.now()/DAY)+(S.idx||0))%ID.length];
